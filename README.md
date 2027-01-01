@@ -74,9 +74,12 @@ The bench, `bench/questions.json`, holds the kinds of question agents answer by 
 | `service` | one unit or name: state, since, restarts, pid, memory, journal, error lines |
 | `failing` | failed units, failed timers, coredumps and OOM kills |
 | `logs` | the journal for a unit or all of it, errors first |
+| `logfiles` | the log files a service writes itself: lines in a time window that match a pattern |
 | `port` | listeners, with the unit that owns each |
-| `disk` | filesystems and the biggest folders |
+| `disk` | filesystems, the biggest folders, what Docker holds, and build folders such as `target` by name |
 | `top` | processes by CPU or memory |
+
+`node test/scripts.mjs` checks `logfiles` and `disk` offline, on files it makes.
 
 [RECIPE.md](RECIPE.md) says what it reads and runs, and how to rebuild it.
 

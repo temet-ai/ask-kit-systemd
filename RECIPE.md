@@ -56,9 +56,13 @@ Scripts, each exporting `meta` (purpose, params, returns, example) and a default
   `coredumpctl list --since` grouped by executable; `journalctl -k -g "Out of memory|oom-kill"`.
 - `logs`: resolve a fragment to unit names, `journalctl -u ... --since ... [-g] -o short-iso`, the
   error lines from a second `-p warning` pass, repeated lines folded.
+- `logfiles`: the `*.log` files open in `/proc/<pid>/fd` for the pids in the unit's cgroup, and rotated
+  ones beside them; on the machine, awk strips colour codes and keeps lines stamped inside the window
+  (UTC or local), `grep -iE` applies the pattern, and a count and the newest lines come back.
 - `port`: `ss -ltnpH` and `-lunpH` (or `lsof` on a Mac), merge IPv4/IPv6, map pids to units with
   `ps -o pid=,unit=,uunit=,etime=,args=`.
-- `disk`: `df -kP` without pseudo filesystems and repeated bind mounts, `du -x -B1 --max-depth`.
+- `disk`: `df -kP` without pseudo filesystems and repeated bind mounts, `du -x -B1 --max-depth`;
+  `docker system df`; with `named`, `find -name ... -prune -exec du -s` for folders of those names.
 - `top`: `top -b -n 2 -d 1` second sample for CPU, `ps --sort=-rss` for memory, units from `ps`.
 
 `instructions.md`: how to work (scripts first; running is more than existing; both scopes; machines;

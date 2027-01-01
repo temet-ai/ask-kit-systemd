@@ -1,4 +1,4 @@
-import { ERR_LINE, clipLine, collapse, journal, lines } from "../lib.mjs";
+import { ERR_LINE, clipLine, collapse, journal, lines, unitNames } from "../lib.mjs";
 
 export const meta = {
   purpose:
@@ -34,20 +34,8 @@ export default async function ({ host }, { unit, grep, since = "-1h", until, mac
     // A fragment: resolve it to real unit names so `-u my-app` does not silently match nothing.
     const units = [];
     if (unit) {
-      if (/\.(service|timer|socket|target|mount|path)$/.test(unit)) units.push(unit);
-      else {
-        const [l, f] = await Promise.all([
-          host.run(name, "systemctl", sc, "list-units", "--all", "--no-legend", "--plain", `*${unit}*`),
-          host.run(name, "systemctl", sc, "list-unit-files", "--no-legend", "--plain", `*${unit}*`),
-        ]);
-        for (const x of [...lines(l.out), ...lines(f.out)]) {
-          const nm = x.trim().split(/\s+/)[0];
-          if (nm?.includes(".") && !units.includes(nm)) units.push(nm);
-        }
-        if (!units.length) {
-          return { scope: sc.slice(2), unit, total: 0, note: `no ${sc.slice(2)} unit matches *${unit}*` };
-        }
-      }
+      units.push(...(await unitNames(host, name, sc, unit)));
+      if (!units.length) return { scope: sc.slice(2), unit, total: 0, note: `no ${sc.slice(2)} unit matches *${unit}*` };
     }
     const args = [sc, ...units.slice(0, 6).flatMap((x) => ["-u", x]), `--since=${since}`, ...(until ? [`--until=${until}`] : []), ...(grep ? ["-g", grep] : []), ...(priority ? ["-p", priority] : []), "-o", "short-iso", "-n", String(Math.min(n, 2000))];
     // The warning-and-above pass does not depend on the tail: run both at once.

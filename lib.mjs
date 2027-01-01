@@ -66,3 +66,13 @@ export async function journal(host, machine, scope, args) {
   }
   return r;
 }
+
+/** Names of the units, loaded or only installed, in one scope ("--user" or "--system") that a name or fragment matches. */
+export async function unitNames(host, machine, scope, unit) {
+  if (/\.(service|timer|socket|target|mount|path)$/.test(unit)) return [unit];
+  const listed = await Promise.all([
+    host.run(machine, "systemctl", scope, "list-units", "--all", "--no-legend", "--plain", `*${unit}*`),
+    host.run(machine, "systemctl", scope, "list-unit-files", "--no-legend", "--plain", `*${unit}*`),
+  ]);
+  return [...new Set(listed.flatMap((r) => lines(r.out)).map((x) => x.trim().split(/\s+/)[0]).filter((x) => x?.includes(".")))];
+}

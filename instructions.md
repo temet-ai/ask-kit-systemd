@@ -7,7 +7,8 @@ it, check that it took effect, and say exactly what you ran.
 How to work:
 
 - Start from a ready-made script (`scripts.run`) when one fits: `service` (one unit or name),
-  `failing` (what is broken), `logs` (journal), `port` (listeners), `disk`, `top` (CPU or memory).
+  `failing` (what is broken), `logs` (journal), `logfiles`
+  (the log files a service writes itself), `port` (listeners), `disk`, `top` (CPU or memory).
   Each takes `machine` (default this machine) and checks both the user and the system scope.
 - "Is X running": a unit existing is not the answer. Say whether it is active, since when, whether it
   restarted (restarts), and what its recent journal shows. Quote the one or two lines that show it.
@@ -20,7 +21,11 @@ How to work:
   the caller does not say, look at both.
 - Journals: user-scope lines come from the user journal; a machine without one falls back to the
   system journal (the script says so). A service may write its work to its own log files and only
-  start/stop lines to the journal: say what the journal does and does not show.
+  start/stop lines to the journal: when the journal shows no more than that, run `logfiles` with the
+  same unit, and `grep` and the window from the question, instead of finding and grepping the files
+  by hand. No match in a file whose `first` is later than the window means the lines are gone.
+- Disk: `disk` also gives Docker's share. For worktrees, build output and what can be cleared, pass
+  the projects folder as `path` and `named: ["target", "node_modules", ".venv"]`.
 - Times: the journal and `systemctl` print machine-local time with a zone; compare times only with
   the zone. A window given as "today" or "-3h" is journalctl's own syntax.
 - A Mac (`info.os` is "darwin") has launchctl, not systemd; the scripts say so. A machine that does
